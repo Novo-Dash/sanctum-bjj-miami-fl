@@ -113,7 +113,7 @@ export function OurClasses({ onBookClick }: OurClassesProps) {
             Our Classes
           </h2>
 
-          <div className="flex gap-2 shrink-0">
+          <div className="hidden md:flex gap-2 shrink-0">
             <button
               type="button"
               onClick={() => goTo(page - 1)}
@@ -135,10 +135,11 @@ export function OurClasses({ onBookClick }: OurClassesProps) {
           </div>
         </div>
 
-        {/* Native-scroll viewport — touch scrolls freely, arrows snap to pages */}
+        {/* Native-scroll viewport on desktop. Phones get a plain vertical list
+            (Clarity, dez/2026): the max-md overrides beat the inline sizes. */}
         <div
           ref={viewportRef}
-          className="overflow-x-auto [&::-webkit-scrollbar]:hidden cursor-grab active:cursor-grabbing select-none"
+          className="max-md:overflow-visible! overflow-x-auto [&::-webkit-scrollbar]:hidden cursor-grab active:cursor-grabbing select-none"
           style={{
             scrollSnapType: 'x mandatory',
             WebkitOverflowScrolling: 'touch',
@@ -173,7 +174,7 @@ export function OurClasses({ onBookClick }: OurClassesProps) {
         >
 
           <div
-            className="flex"
+            className="flex max-md:flex-col"
             style={{ gap: GAP }}
           >
             {PROGRAMS.map((prog) => (
@@ -181,7 +182,7 @@ export function OurClasses({ onBookClick }: OurClassesProps) {
                 key={prog.id}
                 type="button"
                 onClick={(e) => { if (dragRef.current.moved) { e.preventDefault(); dragRef.current.moved = false; return } handleBook(prog.tag)() }}
-                className="group/card relative shrink-0 cursor-pointer overflow-hidden rounded-2xl shadow-2xl text-left"
+                className="group/card relative shrink-0 cursor-pointer overflow-hidden rounded-2xl shadow-2xl text-left max-md:w-full! max-md:h-auto! max-md:aspect-[4/3]!"
                 style={{
                   width: cardWidth > 0 ? cardWidth : `calc(50% - ${GAP / 2}px)`,
                   height: isMobile && cardWidth > 0 ? cardWidth * 1.25 - 1 : undefined,
@@ -255,7 +256,7 @@ export function OurClasses({ onBookClick }: OurClassesProps) {
         </div>
 
         {/* Dot indicators */}
-        <div className="mt-6 flex justify-center gap-2" aria-hidden="true">
+        <div className="mt-6 hidden md:flex justify-center gap-2" aria-hidden="true">
           {Array.from({ length: totalPages }).map((_, i) => (
             <button
               key={i}

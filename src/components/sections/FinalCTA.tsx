@@ -1,3 +1,5 @@
+import { LazyVideo } from '@/components/ui/LazyVideo'
+
 interface FinalCTAProps {
   onBookClick: () => void
 }
@@ -10,12 +12,9 @@ export function FinalCTA({ onBookClick }: FinalCTAProps) {
       className="relative overflow-hidden py-24"
     >
       {/* Background video */}
-      <video
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="none"
+      <LazyVideo
+        src="/video/final-540.mp4"
+        poster="/imagem/final-poster.webp"
         style={{
           position: 'absolute',
           inset: 0,
@@ -24,9 +23,7 @@ export function FinalCTA({ onBookClick }: FinalCTAProps) {
           objectFit: 'cover',
           zIndex: 0,
         }}
-      >
-        <source src="/video/video2-opt.mp4" type="video/mp4" />
-      </video>
+      />
       {/* Dark overlay */}
       <div style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.70)', zIndex: 1 }} />
       <div className="mx-auto max-w-[1280px] px-6 md:px-10 text-center" style={{ position: 'relative', zIndex: 2 }}>

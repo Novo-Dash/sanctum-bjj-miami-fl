@@ -46,17 +46,21 @@ export function Navbar({ onBookClick }: NavbarProps) {
         className="mx-auto flex h-[68px] max-w-[1280px] items-center justify-between px-6 md:px-10"
       >
         {/* Logo */}
-        <a
-          href="#main-content"
+        {/* Clarity: the header logo opens the same form as every CTA. */}
+        <button
+          type="button"
+          onClick={onBookClick}
           className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] rounded-sm"
-          aria-label="Sanctum Jiu Jitsu Academy, back to top"
+          aria-label="Book Free Class"
         >
           <img
             src="/imagem/foto 2.webp"
             alt="Sanctum Jiu Jitsu Academy"
+            width={64}
+            height={64}
             className="h-16 w-auto object-contain"
           />
-        </a>
+        </button>
 
         {/* Desktop pill nav links */}
         <ul className="hidden md:flex items-center gap-2" role="list">
@@ -116,7 +120,15 @@ export function Navbar({ onBookClick }: NavbarProps) {
           role="dialog"
           aria-label="Navigation menu"
         >
-          <ul className="flex flex-col gap-2 mb-5" role="list">
+          {/* The form first: the menu icon is the most tapped element on phones. */}
+          <button
+            type="button"
+            onClick={() => { closeMenu(); onBookClick() }}
+            className="mb-4 w-full inline-flex min-h-[48px] items-center justify-center rounded-full bg-[var(--color-accent)] text-xs font-bold uppercase tracking-wide text-white shadow-[0_4px_20px_rgba(var(--accent-rgb),0.30)] hover:bg-[var(--color-accent-hover)] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+          >
+            Book Free Class
+          </button>
+          <ul className="flex flex-col gap-2" role="list">
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
                 <a
@@ -129,13 +141,6 @@ export function Navbar({ onBookClick }: NavbarProps) {
               </li>
             ))}
           </ul>
-          <button
-            type="button"
-            onClick={() => { closeMenu(); onBookClick() }}
-            className="w-full inline-flex min-h-[44px] items-center justify-center rounded-full bg-[var(--color-accent)] text-xs font-bold uppercase tracking-wide text-white shadow-[0_4px_20px_rgba(var(--accent-rgb),0.30)] hover:bg-[var(--color-accent-hover)] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
-          >
-            Book Free Class
-          </button>
         </div>
       )}
     </header>

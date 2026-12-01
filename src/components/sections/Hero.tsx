@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react'
 import { Button } from '@/components/ui'
+import { LazyVideo } from '@/components/ui/LazyVideo'
 import { cn } from '@/lib/utils'
 
 interface HeroProps {
@@ -7,40 +7,9 @@ interface HeroProps {
   className?: string
 }
 
+/* No entrance animation: the h1 is the LCP and paints visible on the first frame
+   (it waited ~8 s for GSAP before, Lighthouse dez/2026). */
 export function Hero({ onBookClick, className }: HeroProps) {
-  const badgeRef   = useRef<HTMLDivElement>(null)
-  const headingRef = useRef<HTMLHeadingElement>(null)
-  const subtitleRef= useRef<HTMLParagraphElement>(null)
-  const ctaRef     = useRef<HTMLDivElement>(null)
-  const imageRef   = useRef<HTMLDivElement>(null)
-  const ctxRef     = useRef<{ revert: () => void } | null>(null)
-
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    let cancelled = false
-
-    async function animate() {
-      const { gsap } = await import('gsap')
-      if (cancelled) return
-      ctxRef.current?.revert()
-      ctxRef.current = gsap.context(() => {
-        const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
-        tl.fromTo(badgeRef.current,    { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.7 }, 0.15)
-          .fromTo(headingRef.current,  { autoAlpha: 0, y: 32 }, { autoAlpha: 1, y: 0, duration: 0.9 }, 0.27)
-          .fromTo(subtitleRef.current, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.8 }, 0.42)
-          .fromTo(ctaRef.current,      { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.7 }, 0.54)
-          .fromTo(imageRef.current,    { autoAlpha: 0, scale: 1.03 }, { autoAlpha: 1, scale: 1, duration: 1.1 }, 0.1)
-      })
-    }
-
-    animate()
-    return () => {
-      cancelled = true
-      ctxRef.current?.revert()
-      ctxRef.current = null
-    }
-  }, [])
-
   return (
     <section
       id="main-content"
@@ -51,18 +20,18 @@ export function Hero({ onBookClick, className }: HeroProps) {
       )}
     >
       {/* Background image */}
-      <picture className="pointer-events-none absolute inset-0 h-full w-full">
-        <source srcSet="/imagem/foto 1.webp" type="image/webp" />
-        <img
-          src="/imagem/foto 1.webp"
-          alt=""
-          aria-hidden="true"
-          fetchPriority="high"
-          loading="eager"
-          decoding="sync"
-          className="h-full w-full object-cover object-center"
-        />
-      </picture>
+      {/* Same photo as foto 1.webp, resized to 1600 px (902 KB to 62 KB). */}
+      <img
+        src="/imagem/hero-1600.webp"
+        alt=""
+        aria-hidden="true"
+        width={1600}
+        height={678}
+        fetchPriority="high"
+        loading="eager"
+        decoding="async"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+      />
 
       {/* Dark overlay for text readability */}
       <div
@@ -86,9 +55,8 @@ export function Hero({ onBookClick, className }: HeroProps) {
           {/* Text — 7 cols */}
           <div className="md:col-span-7 flex flex-col gap-6">
             <h1
-              ref={headingRef}
               className="text-fluid-hero uppercase text-white"
-              style={{ fontFamily: 'var(--font-display)', fontWeight: 700, opacity: 0 }}
+              style={{ fontFamily: 'var(--font-display)', fontWeight: 700 }}
             >
               Start Jiu-Jitsu with<br />
               a World Champion at<br />
@@ -96,14 +64,13 @@ export function Hero({ onBookClick, className }: HeroProps) {
             </h1>
 
             <p
-              ref={subtitleRef}
               className="text-fluid-body text-white/75 max-w-xl"
-              style={{ opacity: 0, fontSize: 'clamp(0.875rem, 0.3vw + 0.8rem, 1rem)', fontFamily: 'var(--font-body)' }}
+              style={{ fontSize: 'clamp(0.875rem, 0.3vw + 0.8rem, 1rem)', fontFamily: 'var(--font-body)' }}
             >
               Sanctum's Head Coach won the Jiu-Jitsu World Championship in 2025, but that's not his greatest title. He says helping his students improve on and off the mats in a beginner-friendly gym is even better.
             </p>
 
-            <div ref={ctaRef} className="flex flex-wrap gap-3" style={{ opacity: 0 }}>
+            <div id="hero-cta" className="flex flex-wrap gap-3">
               <Button onClick={onBookClick} size="lg">
                 Book my first free trial class
                 <ArrowRight />
@@ -112,19 +79,13 @@ export function Hero({ onBookClick, className }: HeroProps) {
           </div>
 
           {/* Video — 5 cols */}
-          <div ref={imageRef} className="md:col-span-5" style={{ opacity: 0 }}>
+          <div className="md:col-span-5">
             <div className="relative w-full overflow-hidden rounded-[var(--radius-lg)]" style={{ aspectRatio: '4/5' }}>
-              <video
-                autoPlay
-                muted
-                loop
-                playsInline
-                width={800}
-                height={1000}
+              <LazyVideo
+                src="/video/hero-540.mp4"
+                poster="/imagem/hero-poster.webp"
                 className="absolute inset-0 h-full w-full object-cover"
-              >
-                <source src="/video/video1-opt.mp4" type="video/mp4" />
-              </video>
+              />
             </div>
           </div>
         </div>

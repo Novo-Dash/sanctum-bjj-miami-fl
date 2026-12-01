@@ -74,7 +74,8 @@ export function MoreOfUs({ onBookClick }: MoreOfUsProps) {
     const c2 = col2Ref.current
     if (!c1 || !c2) return
 
-    // Desktop only: GSAP vertical scroll
+    // Desktop only: GSAP vertical scroll (none under reduced motion)
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     if (!window.matchMedia('(max-width: 767px)').matches) {
       const a1 = gsap.to(c1, { y: '-50%', duration: 18, ease: 'none', repeat: -1 })
       gsap.set(c2, { y: '-50%' })
@@ -90,16 +91,16 @@ export function MoreOfUs({ onBookClick }: MoreOfUsProps) {
     const cta      = ctaRef.current
     if (!section || !headline || !cta) return
 
-    gsap.set(headline, { x: -60, opacity: 0 })
-    gsap.set(cta, { opacity: 0 })
+    // Transform only, never opacity: the copy stays readable if JS is late (dez/2026).
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    gsap.set(headline, { x: -60 })
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return
         observer.disconnect()
         gsap.timeline()
-          .to(headline, { x: 0, opacity: 1, duration: 0.8, ease: 'power3.out' })
-          .to(cta, { opacity: 1, duration: 0.5, ease: 'power2.out' }, '-=0.4')
+          .to(headline, { x: 0, duration: 0.8, ease: 'power3.out' })
       },
       { threshold: 0.15 }
     )
