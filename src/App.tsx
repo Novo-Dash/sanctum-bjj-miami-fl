@@ -105,7 +105,14 @@ function LandingPage() {
       <Footer />
 
       <StickyCTABar onBookClick={openModal} />
-      <NatalLayer variant="b" header="header.fixed" cta={NATAL_CTA} dropdowns={['header > [role="dialog"]']} />
+      {/* bottomZ 39: the corner scenes sit under the phone booking bar (z-40), never on its button */}
+      <NatalLayer
+        variant="b"
+        header="header.fixed"
+        cta={NATAL_CTA}
+        dropdowns={['header > [role="dialog"]']}
+        bottomZ={39}
+      />
     </div>
   )
 }
