@@ -16,6 +16,14 @@ import UxModeWrapper from '@/components/UxModeWrapper'
 import { useBooking } from '@/booking/booking-provider'
 import { BookingProvider, BookPage } from '@/nd'
 import type { UxTokens } from '@/components/UxModeWrapper'
+import { Button } from '@/components/ui'
+// Natal 2026 (variation B, Pinheiros): layer + the letter to Santa. Remove both to restore.
+import { NatalLayer } from '@/natal/NatalLayer'
+import { NatalLetter } from '@/natal/Letter'
+
+// the page's booking buttons are <button onClick>, not #book: name them for the layer
+const NATAL_CTA =
+  '[class*="bg-[var(--color-accent)]"].rounded-full, [class*="bg-white text-[var(--color-accent)]"], .sanctum-gallery-btn'
 
 const SANCTUM_TOKENS: UxTokens = {
   maxWidth: '1440px',
@@ -60,6 +68,36 @@ function LandingPage() {
         <OurSchedule />
         <OurInstructors onBookClick={openModal} />
         <MoreOfUs onBookClick={openModal} />
+        <NatalLetter
+          variant="b"
+          academy="Sanctum Jiu Jitsu Academy"
+          city="Miami"
+          className="py-24 bg-[var(--color-surface-alt)]"
+          innerClassName="mx-auto max-w-[1280px] px-6 md:px-10"
+          head={
+            <>
+              <p className="mb-5 inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-text-muted)]">
+                <span className="block h-px w-8 opacity-50 bg-[var(--color-text-muted)]" aria-hidden="true" />
+                Letters to Santa
+                <span className="block h-px w-8 opacity-50 bg-[var(--color-text-muted)]" aria-hidden="true" />
+              </p>
+              <h2
+                className="text-fluid-section uppercase text-[var(--color-text)] max-w-[18ch]"
+                style={{ fontFamily: 'var(--font-display)', fontWeight: 700 }}
+              >
+                Dear Santa, this year I want to start jiu-jitsu
+              </h2>
+              <p className="mt-4 text-fluid-sub max-w-2xl leading-relaxed text-[var(--color-text-secondary)]">
+                Some wishes fit in a letter. This one fits on the mats in Miami.
+              </p>
+            </>
+          }
+          cta={
+            <Button onClick={openModal} size="lg">
+              Book Free Class
+            </Button>
+          }
+        />
         <FAQ />
         <FinalCTA onBookClick={openModal} />
       </main>
@@ -67,6 +105,7 @@ function LandingPage() {
       <Footer />
 
       <StickyCTABar onBookClick={openModal} />
+      <NatalLayer variant="b" header="header.fixed" cta={NATAL_CTA} dropdowns={['header > [role="dialog"]']} />
     </div>
   )
 }

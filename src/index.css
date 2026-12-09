@@ -246,3 +246,6 @@ h1 span, h2 span, h3 span, h4 span, h5 span, h6 span {
   --nd-dialog-radius:  var(--radius-lg);
   font-weight: 400;
 }
+
+/* Natal 2026: the mobile drawer anchors the snow cap the layer puts on it. Remove with the layer. */
+html.xm-on header > [role="dialog"] { position: relative; }
