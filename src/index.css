@@ -8,7 +8,7 @@
 /* ─── Chandler Mountain Typeface ────────────────────────────────── */
 @font-face {
   font-family: 'ChandlerMountain';
-  src: url('/fonte/chandler/ChandlerMountain-Regular.woff') format('woff');
+  src: url('/fonte/chandler/ChandlerMountain-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -16,7 +16,7 @@
 
 @font-face {
   font-family: 'ChandlerMountain';
-  src: url('/fonte/chandler/ChandlerMountain-Bold.woff') format('woff');
+  src: url('/fonte/chandler/ChandlerMountain-Bold.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -24,7 +24,7 @@
 
 @font-face {
   font-family: 'ChandlerMountain';
-  src: url('/fonte/chandler/ChandlerMountain-ExtraBold.woff') format('woff');
+  src: url('/fonte/chandler/ChandlerMountain-ExtraBold.woff2') format('woff2');
   font-weight: 800;
   font-style: normal;
   font-display: swap;
@@ -32,7 +32,7 @@
 
 @font-face {
   font-family: 'ChandlerMountain';
-  src: url('/fonte/chandler/ChandlerMountain-Black.woff') format('woff');
+  src: url('/fonte/chandler/ChandlerMountain-Black.woff2') format('woff2');
   font-weight: 900;
   font-style: normal;
   font-display: swap;
@@ -245,4 +245,12 @@ h1 span, h2 span, h3 span, h4 span, h5 span, h6 span {
   --nd-display-weight: 700;
   --nd-dialog-radius:  var(--radius-lg);
   font-weight: 400;
+}
+
+/* ─── Desempenho (dez 2) ────────────────────────────────────────── */
+/* Seções abaixo do hero só calculam estilo e layout perto da tela (menos trabalho no carregamento do celular).
+   "auto" guarda a altura real depois da primeira vez. Fora: o hero e o How to Start (o ScrollTrigger fixa a seção). */
+main > section:not(#main-content):not(#how-to-start), footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
 }

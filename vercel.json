@@ -24,9 +24,9 @@
   ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/$1" },
-    { "source": "/ux", "destination": "/index.html" },
+    { "source": "/ux", "destination": "/spa.html" },
     { "source": "/back-to-school", "destination": "/back-to-school.html" },
     { "source": "/back-to-school/", "destination": "/back-to-school.html" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/(.*)", "destination": "/spa.html" }
   ]
 }

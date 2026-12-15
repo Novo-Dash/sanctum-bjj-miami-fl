@@ -7,16 +7,17 @@ import tailwindcss from '@tailwindcss/vite'
  *  bundle out of the home page, and gives the campaign real <meta og:*> tags —
  *  Meta's scraper runs no JavaScript, so a route inside the SPA would share the
  *  home's share card. The booking module is imported by both. */
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react(), tailwindcss()],
   build: {
     rollupOptions: {
-      input: {
+      // no build de prerender a entrada é src/prerender.tsx e o React é externo
+      input: isSsrBuild ? undefined : {
         main: 'index.html',
         'back-to-school': 'back-to-school.html',
       },
       output: {
-        manualChunks: {
+        manualChunks: isSsrBuild ? undefined : {
           vendor: ['react', 'react-dom'],
           gsap: ['gsap'],
         },
@@ -27,4 +28,4 @@ export default defineConfig({
   resolve: {
     alias: { '@': '/src' },
   },
-})
+}))

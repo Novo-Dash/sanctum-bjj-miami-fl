@@ -1,9 +1,7 @@
 import { useRef, useEffect, useCallback } from 'react'
-import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { loadGsap } from '@/lib/gsap'
 import { Button } from '@/components/ui'
 
-gsap.registerPlugin(ScrollTrigger)
 
 interface HowToStartProps {
   onBookClick: () => void
@@ -67,44 +65,54 @@ export function HowToStart({ onBookClick }: HowToStartProps) {
     const cards = cardsRef.current.filter((c): c is HTMLDivElement => c !== null)
     if (cards.length < 2) return
 
-    gsap.set(cards, { y: () => window.innerHeight })
+    let alive = true
+    let cleanup: (() => void) | undefined
+    loadGsap().then((g) => import('gsap/ScrollTrigger').then((st) => [g, st] as const)).then(([{ gsap }, { ScrollTrigger }]) => {
+      if (!alive) return
+      gsap.registerPlugin(ScrollTrigger)
+      gsap.set(cards, { y: () => window.innerHeight })
 
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: 'top top',
-          end: () => `+=${cards.length * window.innerHeight * 0.55}`,
-          scrub: 1.8,
-          pin: true,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-        },
-      })
+      const ctx = gsap.context(() => {
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: section,
+            start: 'top top',
+            end: () => `+=${cards.length * window.innerHeight * 0.55}`,
+            scrub: 1.8,
+            pin: true,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          },
+        })
 
-      cards.forEach((card, i) => {
-        tl.to(card, { y: 0, ease: 'power2.out', duration: 1 }, i)
+        cards.forEach((card, i) => {
+          tl.to(card, { y: 0, ease: 'power2.out', duration: 1 }, i)
 
-        if (i > 0) {
-          tl.to(
-            cards.slice(0, i),
-            {
-              scale: (_: number, el: Element) => {
-                const idx = cards.indexOf(el as HTMLDivElement)
-                return 1 - (i - idx) * 0.025
+          if (i > 0) {
+            tl.to(
+              cards.slice(0, i),
+              {
+                scale: (_: number, el: Element) => {
+                  const idx = cards.indexOf(el as HTMLDivElement)
+                  return 1 - (i - idx) * 0.025
+                },
+                ease: 'power2.out',
+                duration: 1,
               },
-              ease: 'power2.out',
-              duration: 1,
-            },
-            i,
-          )
-        }
-      })
-    }, section)
+              i,
+            )
+          }
+        })
+      }, section)
+      cleanup = () => {
+        ctx.revert()
+        ScrollTrigger.refresh()
+      }
+    })
 
     return () => {
-      ctx.revert()
-      ScrollTrigger.refresh()
+      alive = false
+      cleanup?.()
     }
   }, [])
 

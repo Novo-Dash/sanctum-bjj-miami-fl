@@ -84,6 +84,7 @@ export function Hero({ onBookClick, className }: HeroProps) {
               <LazyVideo
                 src="/video/hero-540.mp4"
                 poster="/imagem/hero-poster.webp"
+                desktopOnly
                 className="absolute inset-0 h-full w-full object-cover"
               />
             </div>

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { gsap } from 'gsap'
+import { loadGsap } from '@/lib/gsap'
 
 interface MoreOfUsProps {
   onBookClick?: () => void
@@ -77,40 +77,23 @@ export function MoreOfUs({ onBookClick }: MoreOfUsProps) {
     // Desktop only: GSAP vertical scroll (none under reduced motion)
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     if (!window.matchMedia('(max-width: 767px)').matches) {
-      const a1 = gsap.to(c1, { y: '-50%', duration: 18, ease: 'none', repeat: -1 })
-      gsap.set(c2, { y: '-50%' })
-      const a2 = gsap.to(c2, { y: '0%', duration: 24, ease: 'none', repeat: -1 })
-      return () => { a1.kill(); a2.kill() }
+      let alive = true
+      let kill: (() => void) | undefined
+      loadGsap().then(({ gsap }) => {
+        if (!alive) return
+        const a1 = gsap.to(c1, { y: '-50%', duration: 18, ease: 'none', repeat: -1 })
+        gsap.set(c2, { y: '-50%' })
+        const a2 = gsap.to(c2, { y: '0%', duration: 24, ease: 'none', repeat: -1 })
+        kill = () => { a1.kill(); a2.kill() }
+      })
+      return () => { alive = false; kill?.() }
     }
     // Mobile: handled by CSS animation
   }, [])
 
-  useEffect(() => {
-    const section  = sectionRef.current
-    const headline = headlineRef.current
-    const cta      = ctaRef.current
-    if (!section || !headline || !cta) return
-
-    // Transform only, never opacity: the copy stays readable if JS is late (dez/2026).
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    gsap.set(headline, { x: -60 })
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return
-        observer.disconnect()
-        gsap.timeline()
-          .to(headline, { x: 0, duration: 0.8, ease: 'power3.out' })
-      },
-      { threshold: 0.15 }
-    )
-
-    observer.observe(section)
-    return () => observer.disconnect()
-  }, [])
-
-  const handleMouseEnter = () => gsap.globalTimeline.timeScale(0.3)
-  const handleMouseLeave = () => gsap.globalTimeline.timeScale(1)
+  // dez 2: a entrada do título saiu (decorativa); o hover segue desacelerando as colunas
+  const handleMouseEnter = () => { loadGsap().then(({ gsap }) => gsap.globalTimeline.timeScale(0.3)) }
+  const handleMouseLeave = () => { loadGsap().then(({ gsap }) => gsap.globalTimeline.timeScale(1)) }
 
   return (
     <>

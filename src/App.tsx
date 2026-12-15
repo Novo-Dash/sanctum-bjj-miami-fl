@@ -12,10 +12,13 @@ import {
   FinalCTA,
   StickyCTABar,
 } from '@/components/sections'
-import UxModeWrapper from '@/components/UxModeWrapper'
 import { useBooking } from '@/booking/booking-provider'
 import { BookingProvider, BookPage } from '@/nd'
 import type { UxTokens } from '@/components/UxModeWrapper'
+import { lazy, Suspense } from 'react'
+
+// dez 2: o modo /ux (e o GSAP dele) só baixa nessa rota
+const UxModeWrapper = lazy(() => import('@/components/UxModeWrapper'))
 
 const SANCTUM_TOKENS: UxTokens = {
   maxWidth: '1440px',
@@ -82,11 +85,13 @@ export default function App() {
 
   if (path === '/ux') {
     return (
-      <UxModeWrapper tokens={SANCTUM_TOKENS} cleanPath="/" primaryColor="#1B3A8F">
-        <BookingProvider>
-          <LandingPage />
-        </BookingProvider>
-      </UxModeWrapper>
+      <Suspense fallback={null}>
+        <UxModeWrapper tokens={SANCTUM_TOKENS} cleanPath="/" primaryColor="#1B3A8F">
+          <BookingProvider>
+            <LandingPage />
+          </BookingProvider>
+        </UxModeWrapper>
+      </Suspense>
     )
   }
 

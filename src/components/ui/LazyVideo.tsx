@@ -5,6 +5,8 @@ interface LazyVideoProps {
   poster: string
   className?: string
   style?: CSSProperties
+  /** dez 2: no celular fica só o pôster (o vídeo do hero pesava no carregamento) */
+  desktopOnly?: boolean
 }
 
 /**
@@ -13,7 +15,7 @@ interface LazyVideoProps {
  * first; the file is attached only after `load` and once the video is on screen,
  * and never under reduced motion or Save-Data, where the poster stays.
  */
-export function LazyVideo({ src, poster, className, style }: LazyVideoProps) {
+export function LazyVideo({ src, poster, className, style, desktopOnly }: LazyVideoProps) {
   const ref = useRef<HTMLVideoElement>(null)
 
   useEffect(() => {
@@ -21,6 +23,7 @@ export function LazyVideo({ src, poster, className, style }: LazyVideoProps) {
     if (!video) return
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
     if (saveData || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (desktopOnly && window.matchMedia('(max-width: 767px)').matches) return
 
     let io: IntersectionObserver | null = null
     const start = () => {
@@ -39,7 +42,7 @@ export function LazyVideo({ src, poster, className, style }: LazyVideoProps) {
       window.removeEventListener('load', start)
       io?.disconnect()
     }
-  }, [src])
+  }, [src, desktopOnly])
 
   return (
     <video

@@ -38,20 +38,23 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:ital,opsz,wght@0,14..32,300..700;1,14..32,300..600&display=swap" rel="stylesheet" />
+    <!-- dez 2: fora do caminho crítico (o texto abre na fonte do sistema e troca quando a Inter chega); a Anton não era usada nesta página -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300..700;1,14..32,300..600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300..700;1,14..32,300..600&display=swap" rel="stylesheet" /></noscript>
 
     <!-- Preloads -->
     <link
       rel="preload"
       as="image"
       href="/imagem/hero-1600.webp"
+      media="(min-width: 768px)"
       fetchpriority="high"
       type="image/webp"
     />
     <!-- on phones the LCP is the hero video's poster (the video itself starts after load) -->
     <link rel="preload" as="image" href="/imagem/hero-poster.webp" fetchpriority="high" type="image/webp" />
     <!-- the h1 is set in the 700 weight -->
-    <link rel="preload" as="font" href="/fonte/chandler/ChandlerMountain-Bold.woff" type="font/woff" crossorigin />
+    <link rel="preload" as="font" href="/fonte/chandler/ChandlerMountain-Bold.woff2" type="font/woff2" crossorigin />
     <!-- booking modal logo -->
     <link rel="preload" as="image" href="/imagem/logo-sanctum.webp" type="image/webp" />
 
