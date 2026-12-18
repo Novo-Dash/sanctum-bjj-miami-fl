@@ -1,14 +1,15 @@
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, FormEvent, InputHTMLAttributes, ReactNode } from 'react'
 
-import { captureAttribution, formatPhone, prefillFromUrl, toE164 } from './attribution'
+import { captureAttribution, formatPhone, prefillFromUrl } from './attribution'
 import { client, copy, type Copy } from './config'
 import {
   dateKey, fetchPrograms, groupPrograms, isPaid, isWaitlist, longDate, noteOf, optionHint, parseKey, shortName, timeLabel, type Program,
 } from './programs'
-import { adsConversion, fbTrack, gaTrack, identify } from './tracking'
+import { submitBooking, submitLead } from './submit'
+import { fbTrack, gaTrack } from './tracking'
 import type { Audience } from './types'
-import { sendBooking, sendLead, type BookingData } from './webhook'
+import type { BookingData } from './webhook'
 import './nd.css'
 
 // The booking funnel of every Novo Dash landing page. Identical in all LPs;
@@ -198,8 +199,6 @@ export function BookingForm({
 
   const program = programs.list.find((p) => p.calendar_id === data.calendarId) ?? null
   const isFallback = programs.status !== 'loading' && programs.list.length === 0
-  const who = program?.audience ?? data.preferredAudience
-  const user = () => ({ name: data.fullName.trim(), email: data.email.trim(), phone: toE164(data.phone) })
 
   if (step === 'done') {
     const booked = Boolean(program && data.date && data.time)
@@ -220,10 +219,7 @@ export function BookingForm({
         onChange={patch}
         onBack={() => setStep(1)}
         onConfirm={() => {
-          fbTrack('Schedule', { content_category: who }, user())
-          gaTrack('trial_booked', { audience: who })
-          adsConversion(client.tracking.adsBookedLabel)
-          if (program && data.date && data.time) sendBooking(data, program, source)
+          submitBooking(data, program, source)
           setStep('done')
         }}
       />
@@ -241,13 +237,8 @@ export function BookingForm({
       leadOnly={leadOnly}
       onNext={() => {
         if (!leadSent.current) {
-          // Identify before the Lead fires, or Advanced Matching and Enhanced Conversions miss it.
           leadSent.current = true
-          identify(user())
-          sendLead(data, program, source, leadExtra)
-          fbTrack('Lead', { content_category: who }, user())
-          gaTrack('generate_lead', { audience: who })
-          adsConversion(client.tracking.adsLeadLabel)
+          submitLead(data, program, source, leadExtra)
         }
         // Waitlist class: the lead is all there is; no calendar, no Webhook 2, no Schedule.
         setStep(isWaitlist(program) || leadOnly ? 'done' : 2)
