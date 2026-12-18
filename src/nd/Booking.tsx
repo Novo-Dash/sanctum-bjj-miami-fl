@@ -189,7 +189,7 @@ export function BookingForm({
       .then((list) => {
         if (!alive) return
         setPrograms({ status: 'ready', list })
-        if (list.length) setData((prev) => (prev.calendarId ? prev : { ...prev, calendarId: list[0].calendar_id }))
+        if (list.length) setData((prev) => (prev.calendarId ? prev : { ...prev, calendarId: list.length === 1 ? list[0].calendar_id : '' }))
       })
       .catch(() => alive && setPrograms({ status: 'error', list: [] }))
     return () => {
